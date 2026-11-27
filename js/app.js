@@ -885,7 +885,7 @@
     var dt = parseDateKey(dateStr);
     state.sky = NS.astro.getToday(dt);
     showResult(sign, dateStr === NS.astro.dateKey(new Date()), true);
-    setTimeout(function () { openInterpret(true); }, 700);
+    // 不自动打开解签，交由用户点「解签」
   }
 
   /** 生成底部蜡烛 */
