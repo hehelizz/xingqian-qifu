@@ -27,6 +27,13 @@
 
       <div class="divider"></div>
 
+      <div class="top-actions">
+        <button class="btn-link" id="btn-archive">
+          <span class="ico">📜</span> 我的签阁
+          <span class="cnt" id="archive-count">0</span>
+        </button>
+      </div>
+
       <!-- 今日天象 -->
       <div class="sky-card">
         <div class="sky-head">
@@ -80,6 +87,7 @@
         <div class="shake-title" id="shake-title">祈福</div>
         <div class="shake-hint" id="shake-hint">左右摇动签筒</div>
         <div class="shake-sub" id="shake-sub">心有所愿，摇满三下</div>
+        <div class="skin-tag" id="skin-name">夏 · 朱漆</div>
 
         <div class="tube-area" id="tube-area">
           <div class="drawn-stick" id="drawn-stick"></div>
@@ -134,6 +142,10 @@
         <span>解 签</span>
       </button>
 
+      <button class="btn-share" id="btn-share">
+        <span class="ico">🖼</span> 存为卡片
+      </button>
+
       <div style="text-align:center; margin-top: 16px;">
         <button class="btn-ghost" id="btn-back-result">← 换个星座</button>
       </div>
@@ -143,7 +155,42 @@
       </footer>
     </section>
 
+    <!-- ============ 四、我的签阁 ============ -->
+    <section class="screen" id="screen-archive">
+      <div class="archive-head">
+        <h2>我 的 签 阁</h2>
+        <div class="archive-sub" id="archive-sub">历次所抽，皆在此处</div>
+      </div>
+
+      <div class="archive-stats" id="archive-stats"></div>
+
+      <div class="archive-list" id="archive-list"></div>
+
+      <div class="archive-empty" id="archive-empty">
+        <div class="ae-ic">🪶</div>
+        <div class="ae-t">签阁尚空</div>
+        <div class="ae-d">抽到第一支签后，它会留在这里</div>
+      </div>
+
+      <div class="archive-foot">
+        <button class="btn-ghost" id="btn-archive-back">← 返回</button>
+        <button class="btn-ghost danger" id="btn-archive-clear">清空签阁</button>
+      </div>
+    </section>
+
   </div>
+</div>
+
+<!-- ============ 分享卡片预览 ============ -->
+<div class="share-mask" id="share-mask"></div>
+<div class="share-modal" id="share-modal">
+  <div class="share-title">分 享 卡 片</div>
+  <div class="share-preview" id="share-preview"></div>
+  <div class="share-actions">
+    <button class="btn-ghost" id="btn-share-close">收 起</button>
+    <button class="btn-share-save" id="btn-share-save">保存图片</button>
+  </div>
+  <div class="share-hint">长按图片也可直接保存</div>
 </div>
 
 <!-- ============ 解签抽屉 ============ -->
@@ -172,6 +219,9 @@
 <script src="js/astro.js"></script>
 <script src="js/signData.js"></script>
 <script src="js/zodiacIcons.js"></script>
+<script src="js/archive.js"></script>
+<script src="js/sharecard.js"></script>
+<script src="js/tubeskin.js"></script>
 <script src="js/interpreter.js"></script>
 <script src="js/app.js"></script>
 </body>

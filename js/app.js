@@ -498,6 +498,17 @@
     void btn.offsetWidth;
     btn.style.animation = '';
 
+    // 记入签阁（历史归档）
+    if (NS.archive) {
+      NS.archive.record({
+        date: state.sky.dateKey,
+        zodiacId: z.id,
+        no: sign.no,
+        level: sign.level
+      });
+      updateArchiveCount();
+    }
+
     // 已抽过提示
     if (isExisting) {
       setTimeout(function () { toast('今日此星座已抽签 · 每日每星座一次'); }, 500);
@@ -725,6 +736,148 @@
     });
   }
 
+  /* ============================================================
+   *  功能一：我的签阁
+   * ============================================================ */
+  function updateArchiveCount() {
+    var el = $('#archive-count');
+    if (el && NS.archive) el.textContent = NS.archive.count();
+  }
+
+  function renderArchive() {
+    if (!NS.archive) return;
+    var months = NS.archive.byMonth();
+    var stats = NS.archive.stats();
+    var listEl = $('#archive-list');
+    var emptyEl = $('#archive-empty');
+    var statsEl = $('#archive-stats');
+
+    // 空态
+    if (!months.length) {
+      listEl.innerHTML = '';
+      statsEl.innerHTML = '';
+      emptyEl.classList.add('show');
+      return;
+    }
+    emptyEl.classList.remove('show');
+
+    // 统计条
+    statsEl.innerHTML =
+      '<div class="as-cell"><div class="n">' + stats.total + '</div><div class="l">共 抽</div></div>' +
+      '<div class="as-cell"><div class="n">' + stats.up3 + '</div><div class="l">上 上</div></div>' +
+      '<div class="as-cell"><div class="n">' + stats.up2 + '</div><div class="l">上 吉</div></div>' +
+      '<div class="as-cell"><div class="n">' + stats.up1 + '</div><div class="l">中 吉</div></div>';
+
+    // 列表
+    var html = '';
+    months.forEach(function (m) {
+      html += '<div class="arch-month">';
+      html += '<div class="mh"><span class="mn">' + m.label + '</span>' +
+              '<span class="line"></span><span class="num">' + m.items.length + ' 签</span></div>';
+      m.items.forEach(function (it, idx) {
+        var sign = NS.data.signById(it.no);
+        var z = NS.data.zodiacById[it.zodiacId];
+        if (!sign || !z) return;
+        var lv = NS.data.LEVEL[sign.level] || NS.data.LEVEL[2];
+        var icon = NS.icons ? NS.icons.svg(it.zodiacId, 26) : z.symbol;
+        var d = it.date.split('-');
+        html += '<div class="arch-item" data-date="' + it.date + '" data-zodiac="' + it.zodiacId + '">' +
+                  '<span class="ai-icon">' + icon + '</span>' +
+                  '<span class="ai-main">' +
+                    '<span class="ai-title">' + sign.title + '</span>' +
+                    '<span class="ai-meta">' + z.name + ' · ' +
+                      parseInt(d[1], 10) + '月' + parseInt(d[2], 10) + '日 · 第 ' + sign.no + ' 签</span>' +
+                  '</span>' +
+                  '<span class="ai-lv ' + lv.cls + '">' + lv.short + '</span>' +
+                '</div>';
+      });
+      html += '</div>';
+    });
+    listEl.innerHTML = html;
+
+    // 绑定点击：重看此签
+    $$('.arch-item', listEl).forEach(function (el) {
+      el.addEventListener('click', function () {
+        var dateStr = el.dataset.date;
+        var zid = el.dataset.zodiac;
+        var z = NS.data.zodiacById[zid];
+        var picks = state.db.picks[zid] || {};
+        var rec = picks[dateStr];
+        if (!rec) return;
+        var sign = NS.data.signById(rec.no);
+        if (!sign) return;
+
+        state.zodiac = z;
+        // 用当日天象还原解签（若为今天则用今天天象，否则用存档日期）
+        var dt = parseDateKey(dateStr);
+        state.sky = NS.astro.getToday(dt);
+        showResult(sign, dateStr === NS.astro.dateKey(new Date()));
+        // 打开解签
+        setTimeout(function () { openInterpret(true); }, 700);
+      });
+    });
+  }
+
+  function parseDateKey(k) {
+    var p = k.split('-');
+    return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  }
+
+  function openArchive() {
+    renderArchive();
+    updateArchiveCount();
+    screenTo('archive');
+  }
+
+  /* ============================================================
+   *  功能二：分享卡片
+   * ============================================================ */
+  function openShare() {
+    if (!state.sign || !state.zodiac) return;
+    var golden = state.golden || NS.interpreter.randomGolden();
+    var url;
+    try {
+      url = NS.sharecard.toDataURL({
+        sign: state.sign, zodiac: state.zodiac, sky: state.sky, golden: golden
+      });
+    } catch (e) {
+      toast('卡片生成失败，请重试');
+      return;
+    }
+    var wrap = $('#share-preview');
+    wrap.innerHTML = '<img alt="分享卡片" src="' + url + '">';
+    $('#share-mask').classList.add('show');
+    $('#share-modal').classList.add('show');
+    state._shareUrl = url;
+  }
+
+  function closeShare() {
+    $('#share-mask').classList.remove('show');
+    $('#share-modal').classList.remove('show');
+  }
+
+  function saveShare() {
+    if (!state._shareUrl) { openShare(); return; }
+    if (!state._shareUrl) return;
+    var a = document.createElement('a');
+    a.href = state._shareUrl;
+    a.download = '星签_' + state.zodiac.name + '_' + state.sign.title + '.png';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { a.remove(); }, 300);
+    toast('图片已保存到下载目录');
+  }
+
+  /* ============================================================
+   *  功能三：签筒换肤（按节气自动切换）
+   * ============================================================ */
+  function applySeasonSkin() {
+    if (!NS.tubeskin) return;
+    var key = NS.tubeskin.seasonOf(state.sky.term.current);
+    state.skinKey = key;
+    NS.tubeskin.apply(key);
+  }
+
   /* ---------------- 初始化 ---------------- */
   function init() {
     state.db = store.load();
@@ -737,6 +890,8 @@
     initStarfield();
     renderSky();
     renderZodiacGrid();
+    applySeasonSkin();
+    updateArchiveCount();
 
     // 进入按钮
     $('#btn-enter').addEventListener('click', enterShake);
@@ -753,7 +908,29 @@
     });
 
     // 解签
-    $('#btn-interpret').addEventListener('click', openInterpret);
+    $('#btn-interpret').addEventListener('click', function () { openInterpret(); });
+
+    // 分享卡片
+    $('#btn-share').addEventListener('click', openShare);
+    $('#share-mask').addEventListener('click', closeShare);
+    $('#btn-share-close').addEventListener('click', closeShare);
+    $('#btn-share-save').addEventListener('click', saveShare);
+
+    // 我的签阁
+    $('#btn-archive').addEventListener('click', openArchive);
+    $('#btn-archive-back').addEventListener('click', function () {
+      screenTo('select');
+      renderZodiacGrid();
+      if (state.zodiac) pickZodiac(state.zodiac.id);
+    });
+    $('#btn-archive-clear').addEventListener('click', function () {
+      if (!confirm('确定清空全部签阁记录？此操作不可恢复。')) return;
+      NS.archive.clear();
+      renderArchive();
+      updateArchiveCount();
+      toast('签阁已清空');
+    });
+    updateArchiveCount();
 
     // 返回（两个屏幕各一个按钮）
     function goBack() {
@@ -776,7 +953,7 @@
 
     // ESC
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeDrawer();
+      if (e.key === 'Escape') { closeDrawer(); closeShare(); }
     });
 
     // 日期变化检测（若页面常开跨天）
