@@ -34,7 +34,9 @@
     shaking: false,
     shakeTick: 0,
     screen: 'select',
-    db: null
+    db: null,
+    fromArchive: false,   // 是否从签堂进入的结果页
+    archiveBackDate: null // 从签堂进入时记录返回位置
   };
 
   /* ---------------- 工具 ---------------- */
@@ -440,7 +442,9 @@
   }
 
   /* ---------------- 结果渲染 ---------------- */
-  function showResult(sign, isExisting) {
+  function showResult(sign, isExisting, fromArchive) {
+    // 记录来源：只有显式从签堂进入才标记，普通抽签会清除
+    state.fromArchive = !!fromArchive;
     state.sign = sign;
     state.interpretation = null;
     state.golden = '';
@@ -497,6 +501,18 @@
     btn.style.animation = 'none';
     void btn.offsetWidth;
     btn.style.animation = '';
+
+    // 返回按钮：按来源切换文案
+    var backBtn = $('#btn-back-result');
+    if (backBtn) {
+      if (state.fromArchive) {
+        backBtn.textContent = '← 返回签堂';
+        backBtn.classList.add('from-archive');
+      } else {
+        backBtn.textContent = '← 换个星座';
+        backBtn.classList.remove('from-archive');
+      }
+    }
 
     // 记入签阁（历史归档）
     if (NS.archive) {
@@ -868,7 +884,7 @@
     state.zodiac = z;
     var dt = parseDateKey(dateStr);
     state.sky = NS.astro.getToday(dt);
-    showResult(sign, dateStr === NS.astro.dateKey(new Date()));
+    showResult(sign, dateStr === NS.astro.dateKey(new Date()), true);
     setTimeout(function () { openInterpret(true); }, 700);
   }
 
@@ -1105,6 +1121,15 @@
     // 返回（两个屏幕各一个按钮）
     function goBack() {
       closeDrawer(true);
+
+      // 从签堂进来 → 回签堂；否则回主页
+      if (state.fromArchive) {
+        state.fromArchive = false;
+        renderArchive();
+        screenTo('archive');
+        return;
+      }
+
       screenTo('select');
       // 重新渲染，确保「已抽」徽标与当天状态同步
       renderZodiacGrid();
