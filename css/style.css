@@ -1648,3 +1648,174 @@ body::after {
   color: #ff9f88;
   background: rgba(178,58,46,0.14);
 }
+
+/* ============================================================
+ *  微信 / 旧内核兼容
+ * ============================================================ */
+
+/* 1) 关键修复：任何 .rn 元素强制可见，不再依赖 animation 显影 */
+.rn {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  pointer-events: auto !important;
+  animation-delay: 0s !important;
+}
+
+/* 按钮恢复可点击 */
+.btn-interpret.rn,
+.btn-share.rn {
+  opacity: 1 !important;
+  visibility: visible !important;
+  cursor: pointer !important;
+}
+
+/* 签诗行、解签段落 */
+.poem-line.rn,
+.iv-sec.rn,
+.golden-box.rn,
+.drawer-actions.rn {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+/* 2) 微信内置浏览器：去掉不支持的毛玻璃，用实色替代 */
+body.in-wechat .sky-card,
+body.in-wechat .drawer-mask,
+body.in-wechat .share-mask {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.in-wechat .sky-card {
+  background: rgba(22, 26, 38, 0.92);
+}
+body.in-wechat .drawer-mask {
+  background: rgba(4, 5, 9, 0.86);
+}
+body.in-wechat .share-mask {
+  background: rgba(4, 5, 9, 0.88);
+}
+
+/* 3) 不支持 backdrop-filter 的浏览器统一兜底 */
+body.no-backdrop .sky-card {
+  background: rgba(22, 26, 38, 0.92);
+}
+body.no-backdrop .drawer-mask,
+body.no-backdrop .share-mask {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 4) 微信里简化部分重动画，避免掉帧与白屏 */
+body.in-wechat .btn-interpret {
+  animation: none !important;
+  opacity: 1 !important;
+  box-shadow: 0 10px 30px rgba(178,58,46,0.35), inset 0 1px 0 rgba(255,220,180,0.25);
+}
+body.in-wechat .btn-interpret::before {
+  display: none !important;
+}
+body.in-wechat .tube.shaking {
+  animation-duration: 0.5s;
+}
+body.in-wechat .btn-share,
+body.in-wechat .result-head,
+body.in-wechat .sign-paper,
+body.in-wechat .sky-note,
+body.in-wechat .poem-line,
+body.in-wechat .iv-sec,
+body.in-wechat .golden-box {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* 5) 所有按钮统一去掉默认 UA 外观（白底、黑色边框、圆角） */
+button {
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  font-family: inherit;
+  border-radius: inherit;
+}
+button::-moz-focus-inner { border: 0; padding: 0; }
+
+/* 6) 微信里 drawer / modal 用 transform 显隐，不用 transition-duration 依赖 */
+body.in-wechat .drawer {
+  transition: transform 0.3s ease !important;
+}
+body.in-wechat .share-modal {
+  transition: opacity 0.25s ease, transform 0.3s ease !important;
+}
+
+/* 7) iOS 微信：100vh 问题，用 dvh 优先 */
+@supports (height: 100dvh) {
+  body { min-height: 100dvh; }
+}
+
+/* 8) 微信里保存图片的提示更强 */
+.save-tip {
+  display: none;
+  font-size: 11.5px;
+  color: var(--gold-dim);
+  text-align: center;
+  margin-top: 6px;
+  letter-spacing: 0.06em;
+}
+body.in-wechat .save-tip { display: block; }
+body.in-wechat .share-hint { color: var(--gold-dim); }
+
+/* ============================================================
+ *  全屏大图查看器（微信长按保存）
+ * ============================================================ */
+.bigimg-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: none;
+  flex-direction: column;
+  background: rgba(2, 3, 6, 0.96);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.bigimg-mask.show {
+  display: flex;
+  opacity: 1;
+}
+.bigimg-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  padding-top: max(12px, env(safe-area-inset-top));
+  color: var(--gold-lt);
+  font-family: var(--kai);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+}
+.bigimg-close {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(200,169,110,0.3);
+  background: transparent;
+  color: var(--gold-lt);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bigimg-mask img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+  padding: 0 12px 16px;
+  box-sizing: border-box;
+  -webkit-touch-callout: default;
+  user-select: auto;
+  -webkit-user-select: auto;
+}

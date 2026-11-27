@@ -515,6 +515,11 @@
     }
 
     closeDrawer(true);
+    // 微信兼容：确保按钮立即可见可点
+    setTimeout(function () {
+      $$('#screen-result .btn-interpret, #screen-result .btn-share, #screen-result .result-head, #screen-result .sign-paper, #screen-result .sky-note, #screen-result .poem-line')
+        .forEach(function (el) { el.classList.add('rn'); });
+    }, 30);
   }
 
   /* ---------------- 解签 ---------------- */
@@ -603,6 +608,7 @@
     }, 0);
 
     openDrawer();
+    ensureVisible();
 
     $('#btn-golden').addEventListener('click', function () {
       state.golden = NS.interpreter.randomGolden(state.golden);
@@ -858,14 +864,47 @@
 
   function saveShare() {
     if (!state._shareUrl) { openShare(); return; }
-    if (!state._shareUrl) return;
-    var a = document.createElement('a');
-    a.href = state._shareUrl;
-    a.download = '星签_' + state.zodiac.name + '_' + state.sign.title + '.png';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { a.remove(); }, 300);
-    toast('图片已保存到下载目录');
+
+    // 微信内置浏览器不支持 a[download]，且会拦截下载，只能长按保存
+    if (isWeChat()) {
+      var img = $('#share-preview img');
+      if (img) {
+        // 放大到全屏，方便长按
+        showBigImage(state._shareUrl);
+      }
+      toast('请长按图片，选择「保存图片」', 3000);
+      return;
+    }
+
+    try {
+      var a = document.createElement('a');
+      a.href = state._shareUrl;
+      a.download = '星签_' + state.zodiac.name + '_' + state.sign.title + '.png';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { a.remove(); }, 300);
+      toast('图片已保存到下载目录');
+    } catch (e) {
+      showBigImage(state._shareUrl);
+      toast('请长按图片保存', 3000);
+    }
+  }
+
+  /** 全屏展示图片，便于长按保存（微信必备） */
+  function showBigImage(url) {
+    var mask = $('#bigimg-mask');
+    var img = $('#bigimg-img');
+    if (!mask || !img) return;
+    img.src = url;
+    mask.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeBigImage() {
+    var mask = $('#bigimg-mask');
+    if (!mask) return;
+    mask.classList.remove('show');
+    document.body.style.overflow = '';
   }
 
   /* ============================================================
@@ -878,6 +917,49 @@
     NS.tubeskin.apply(key);
   }
 
+  /* ============================================================
+   *  微信 / 旧内核兼容修复
+   *  问题：微信 WebView 对 animation-delay、backdrop-filter 支持不全，
+   *        依赖动画显影的元素会永久停在 opacity:0，表现为「白底空按钮、点不动」
+   *  方案：JS 兜底——用 class 显式置为可见 + 移除 backdrop-filter
+   * ============================================================ */
+  function isWeChat() {
+    var ua = navigator.userAgent || '';
+    return /MicroMessenger/i.test(ua);
+  }
+
+  function fixCompat() {
+    var body = document.body;
+    var wx = isWeChat();
+    var old = !window.CSS || !window.CSS.supports || !CSS.supports('backdrop-filter', 'blur(6px)');
+
+    if (wx) body.classList.add('in-wechat');
+    if (old) body.classList.add('no-backdrop');
+
+    // 强制让所有依赖动画的元素变为可见（动画照常播放，只是不再依赖它显影）
+    var force = function (sel) {
+      $$(sel).forEach(function (el) { el.classList.add('rn'); });
+    };
+    force('.result-head');
+    force('.sign-paper');
+    force('.sky-note');
+    force('.btn-interpret');
+    force('.btn-share');
+    force('.poem-line');
+    force('.iv-sec');
+    force('.golden-box');
+
+    // 结果页每次显示时，再次确保新渲染的元素可见
+    var origShowResult = window._qfShowResultHook;
+  }
+
+  /** 给动态创建的段落补上可见 class（在 openInterpret 后被调用） */
+  function ensureVisible() {
+    $$('.iv-sec:not(.rn), .golden-box:not(.rn), .drawer-actions:not(.rn)').forEach(function (el) {
+      el.classList.add('rn');
+    });
+  }
+
   /* ---------------- 初始化 ---------------- */
   function init() {
     state.db = store.load();
@@ -887,11 +969,17 @@
 
     state.sky = NS.astro.getToday(new Date());
 
+    fixCompat();
     initStarfield();
     renderSky();
     renderZodiacGrid();
     applySeasonSkin();
     updateArchiveCount();
+
+    // 微信里 canvas 首次绘制可能被节流，延迟补一次星点
+    if (isWeChat()) {
+      setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 600);
+    }
 
     // 进入按钮
     $('#btn-enter').addEventListener('click', enterShake);
@@ -915,6 +1003,10 @@
     $('#share-mask').addEventListener('click', closeShare);
     $('#btn-share-close').addEventListener('click', closeShare);
     $('#btn-share-save').addEventListener('click', saveShare);
+    var bm = $('#bigimg-mask');
+    if (bm) bm.addEventListener('click', function (e) {
+      if (e.target === bm || e.target.id === 'bigimg-close') closeBigImage();
+    });
 
     // 我的签阁
     $('#btn-archive').addEventListener('click', openArchive);
@@ -953,7 +1045,7 @@
 
     // ESC
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { closeDrawer(); closeShare(); }
+      if (e.key === 'Escape') { closeDrawer(); closeShare(); closeBigImage(); }
     });
 
     // 日期变化检测（若页面常开跨天）

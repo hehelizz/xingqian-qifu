@@ -191,6 +191,7 @@
     <button class="btn-share-save" id="btn-share-save">保存图片</button>
   </div>
   <div class="share-hint">长按图片也可直接保存</div>
+  <div class="save-tip" id="save-tip">微信内请点「保存图片」后长按保存</div>
 </div>
 
 <!-- ============ 解签抽屉 ============ -->
@@ -208,6 +209,15 @@
   </div>
 
   <div class="drawer-body" id="drawer-body"></div>
+</div>
+
+<!-- 全屏大图（微信长按保存用） -->
+<div class="bigimg-mask" id="bigimg-mask">
+  <div class="bigimg-bar">
+    <span>长按图片保存</span>
+    <button class="bigimg-close" id="bigimg-close">✕</button>
+  </div>
+  <img id="bigimg-img" alt="分享卡片">
 </div>
 
 <!-- 闪屏 -->
