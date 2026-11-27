@@ -161,7 +161,7 @@
 
       cell.innerHTML =
         '<span class="badge"></span>' +
-        '<span class="sym">' + z.symbol + '</span>' +
+        '<span class="sym">' + (NS.icons ? NS.icons.svg(z.id, 26) : z.symbol) + '</span>' +
         '<span class="nm">' + z.name + '</span>' +
         '<span class="st">' + z.element + '象</span>';
 
@@ -482,7 +482,9 @@
     seal.style.animation = 'none';
     void seal.offsetWidth;
     seal.style.animation = '';
-    seal.innerHTML = z.symbol + '<br>' + lv.short;
+    seal.innerHTML =
+      '<span class="seal-ic">' + (NS.icons ? NS.icons.svg(z.id, 26) : z.symbol) + '</span>' +
+      '<span class="seal-tx">' + lv.short + '</span>';
 
     // 天象注脚
     $('#sky-note').innerHTML =
