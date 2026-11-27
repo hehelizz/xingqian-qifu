@@ -750,6 +750,13 @@
     if (el && NS.archive) el.textContent = NS.archive.count();
   }
 
+  /* ============================================================
+   *  签堂：庙堂挂签渲染
+   *  结构：一月一横梁，梁下挂该月令牌（每行最多 6 支）
+   *  排序：新的在上（byMonth 已按月倒序，月内按日期倒序）
+   * ============================================================ */
+  var TALLY_PER_ROW = 6;
+
   function renderArchive() {
     if (!NS.archive) return;
     var months = NS.archive.byMonth();
@@ -763,6 +770,7 @@
       listEl.innerHTML = '';
       statsEl.innerHTML = '';
       emptyEl.classList.add('show');
+      buildCandles();
       return;
     }
     emptyEl.classList.remove('show');
@@ -774,54 +782,124 @@
       '<div class="as-cell"><div class="n">' + stats.up2 + '</div><div class="l">上 吉</div></div>' +
       '<div class="as-cell"><div class="n">' + stats.up1 + '</div><div class="l">中 吉</div></div>';
 
-    // 列表
+    var today = NS.astro.dateKey(new Date());
     var html = '';
+
     months.forEach(function (m) {
-      html += '<div class="arch-month">';
-      html += '<div class="mh"><span class="mn">' + m.label + '</span>' +
-              '<span class="line"></span><span class="num">' + m.items.length + ' 签</span></div>';
-      m.items.forEach(function (it, idx) {
-        var sign = NS.data.signById(it.no);
-        var z = NS.data.zodiacById[it.zodiacId];
-        if (!sign || !z) return;
-        var lv = NS.data.LEVEL[sign.level] || NS.data.LEVEL[2];
-        var icon = NS.icons ? NS.icons.svg(it.zodiacId, 26) : z.symbol;
-        var d = it.date.split('-');
-        html += '<div class="arch-item" data-date="' + it.date + '" data-zodiac="' + it.zodiacId + '">' +
-                  '<span class="ai-icon">' + icon + '</span>' +
-                  '<span class="ai-main">' +
-                    '<span class="ai-title">' + sign.title + '</span>' +
-                    '<span class="ai-meta">' + z.name + ' · ' +
-                      parseInt(d[1], 10) + '月' + parseInt(d[2], 10) + '日 · 第 ' + sign.no + ' 签</span>' +
-                  '</span>' +
-                  '<span class="ai-lv ' + lv.cls + '">' + lv.short + '</span>' +
-                '</div>';
+      html += '<div class="rack-group">';
+
+      // 横梁 + 月份牌
+      html += '<div class="rack-beam">' +
+                '<span class="rack-label">' + m.label + ' · ' + m.items.length + ' 签</span>' +
+              '</div>';
+
+      // 令牌按行排布
+      var rows = [];
+      for (var i = 0; i < m.items.length; i += TALLY_PER_ROW) {
+        rows.push(m.items.slice(i, i + TALLY_PER_ROW));
+      }
+      rows.forEach(function (rowItems) {
+        html += '<div class="rack-row">';
+        rowItems.forEach(function (it, k) {
+          html += buildTally(it, today, k);
+        });
+        html += '</div>';
       });
+
       html += '</div>';
     });
+
     listEl.innerHTML = html;
 
-    // 绑定点击：重看此签
-    $$('.arch-item', listEl).forEach(function (el) {
+    // 点令牌 -> 重看解签
+    $$('.tally', listEl).forEach(function (el) {
       el.addEventListener('click', function () {
-        var dateStr = el.dataset.date;
-        var zid = el.dataset.zodiac;
-        var z = NS.data.zodiacById[zid];
-        var picks = state.db.picks[zid] || {};
-        var rec = picks[dateStr];
-        if (!rec) return;
-        var sign = NS.data.signById(rec.no);
-        if (!sign) return;
-
-        state.zodiac = z;
-        // 用当日天象还原解签（若为今天则用今天天象，否则用存档日期）
-        var dt = parseDateKey(dateStr);
-        state.sky = NS.astro.getToday(dt);
-        showResult(sign, dateStr === NS.astro.dateKey(new Date()));
-        // 打开解签
-        setTimeout(function () { openInterpret(true); }, 700);
+        openArchivedSign(el.dataset.date, el.dataset.zodiac);
+      });
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openArchivedSign(el.dataset.date, el.dataset.zodiac);
+        }
       });
     });
+
+    buildCandles();
+  }
+
+  /** 生成单支令牌 HTML */
+  function buildTally(it, today, index) {
+    var sign = NS.data.signById(it.no);
+    var z = NS.data.zodiacById[it.zodiacId];
+    if (!sign || !z) return '';
+    var lv = NS.data.LEVEL[sign.level] || NS.data.LEVEL[2];
+    var icon = NS.icons ? NS.icons.svg(it.zodiacId, 20) : z.symbol;
+    var d = it.date.split('-');
+    var dateTxt = d[1].replace(/^0/, '') + '.' + d[2].replace(/^0/, '');
+    // 竖排：签题 + 日期
+    var isToday = it.date === today;
+    var delay = (index * 0.28).toFixed(2);
+
+    return '<div class="tally' + (isToday ? ' is-today' : '') + '" ' +
+             'data-date="' + it.date + '" data-zodiac="' + it.zodiacId + '" ' +
+             'role="button" tabindex="0" ' +
+             'aria-label="' + z.name + ' ' + dateTxt + ' ' + sign.title + '" ' +
+             'style="animation-delay:' + delay + 's">' +
+             '<span class="tally-hook"></span>' +
+             '<span class="tally-cord"></span>' +
+             '<span class="tally-body">' +
+               '<span class="tally-icon">' + icon + '</span>' +
+               '<span class="tally-text">' + sign.title + '</span>' +
+               '<span class="tally-date">' + dateTxt + '</span>' +
+               '<span class="tally-lv ' + lv.cls + '">' + lv.short + '</span>' +
+             '</span>' +
+           '</div>';
+  }
+
+  /** 打开某条历史记录对应的签 */
+  function openArchivedSign(dateStr, zid) {
+    var z = NS.data.zodiacById[zid];
+    var picks = state.db.picks[zid] || {};
+    var rec = picks[dateStr];
+    if (!rec || !z) return;
+    var sign = NS.data.signById(rec.no);
+    if (!sign) return;
+
+    state.zodiac = z;
+    var dt = parseDateKey(dateStr);
+    state.sky = NS.astro.getToday(dt);
+    showResult(sign, dateStr === NS.astro.dateKey(new Date()));
+    setTimeout(function () { openInterpret(true); }, 700);
+  }
+
+  /** 生成底部蜡烛 */
+  function buildCandles() {
+    var row = $('#candle-row');
+    var dg = $('#roof-dougong');
+    if (row && !row.dataset.built) {
+      row.dataset.built = '1';
+      var n = 7;
+      var html = '';
+      for (var i = 0; i < n; i++) {
+        var h = 20 + Math.round(Math.random() * 13);       // 烛身高度
+        var fd = (i * 0.31).toFixed(2);                    // 火焰错峰
+        html += '<div class="candle">' +
+                  '<div class="flame" style="animation-delay:' + fd + 's"></div>' +
+                  '<div class="wick"></div>' +
+                  '<div class="wax" style="height:' + h + 'px"></div>' +
+                  '<div class="stand"></div>' +
+                '</div>';
+      }
+      row.innerHTML = html;
+    }
+    if (dg && !dg.dataset.built) {
+      dg.dataset.built = '1';
+      var dhtml = '';
+      for (var j = 0; j < 7; j++) {
+        dhtml += '<div class="dougong"><i></i></div>';
+      }
+      dg.innerHTML = dhtml;
+    }
   }
 
   function parseDateKey(k) {

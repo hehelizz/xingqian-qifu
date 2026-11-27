@@ -7,6 +7,7 @@
 <meta name="description" content="融合星座、天象与传统抽签的每日祈福">
 <title>祈 · 星签</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/hall.css">
 </head>
 <body>
 
@@ -156,25 +157,60 @@
     </section>
 
     <!-- ============ 四、我的签阁 ============ -->
-    <section class="screen" id="screen-archive">
-      <div class="archive-head">
-        <h2>我 的 签 阁</h2>
-        <div class="archive-sub" id="archive-sub">历次所抽，皆在此处</div>
-      </div>
+    <section class="screen screen-hall" id="screen-archive">
 
-      <div class="archive-stats" id="archive-stats"></div>
+      <!-- 庙堂场景 -->
+      <div class="hall-scene" id="hall-scene">
 
-      <div class="archive-list" id="archive-list"></div>
+        <!-- 顶部：屋顶与斗拱 -->
+        <div class="hall-roof">
+          <div class="roof-eave"></div>
+          <div class="roof-dougong" id="roof-dougong"></div>
+          <div class="roof-beam">
+            <span class="beam-plaque">签 堂</span>
+          </div>
+        </div>
 
-      <div class="archive-empty" id="archive-empty">
-        <div class="ae-ic">🪶</div>
-        <div class="ae-t">签阁尚空</div>
-        <div class="ae-d">抽到第一支签后，它会留在这里</div>
-      </div>
+        <!-- 主墙 -->
+        <div class="hall-wall">
+          <!-- 两侧金柱 -->
+          <div class="hall-pillar left"></div>
+          <div class="hall-pillar right"></div>
 
-      <div class="archive-foot">
-        <button class="btn-ghost" id="btn-archive-back">← 返回</button>
-        <button class="btn-ghost danger" id="btn-archive-clear">清空签阁</button>
+          <div class="wall-inner">
+            <!-- 牌匾区 -->
+            <div class="archive-head">
+              <h2>我 的 签 阁</h2>
+              <div class="archive-sub" id="archive-sub">历次所抽 · 皆悬于此</div>
+            </div>
+
+            <div class="archive-stats" id="archive-stats"></div>
+
+            <!-- 横梁挂签区 -->
+            <div class="rack-stage" id="rack-stage">
+              <div class="archive-list" id="archive-list"></div>
+
+              <div class="archive-empty" id="archive-empty">
+                <div class="ae-ic">🪶</div>
+                <div class="ae-t">签堂尚空</div>
+                <div class="ae-d">抽到第一支签后，它会悬在这面墙上</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 底部：烛台 -->
+          <div class="hall-candles" id="hall-candles">
+            <div class="candle-glow"></div>
+            <div class="candle-row" id="candle-row"></div>
+            <div class="candle-floor"></div>
+          </div>
+        </div>
+
+        <!-- 操作栏（固定底部） -->
+        <div class="archive-foot hall-foot">
+          <button class="btn-ghost" id="btn-archive-back">← 返回</button>
+          <button class="btn-ghost danger" id="btn-archive-clear">清空</button>
+        </div>
       </div>
     </section>
 

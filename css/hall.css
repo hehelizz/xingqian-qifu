@@ -1,0 +1,801 @@
+/* ============================================================
+ *  hall.css —— 签堂：中式古建筑签墙
+ *  红墙 · 金柱 · 斗拱 · 木横梁 · 竹木令牌 · 红蜡烛
+ * ============================================================ */
+
+/* ---------- 签堂整屏 ---------- */
+.screen-hall {
+  padding: 0 !important;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #0a0504;
+}
+
+.hall-scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  /* 整体环境光：上暗下暖 */
+  background:
+    radial-gradient(ellipse 90% 45% at 50% 0%, rgba(70, 30, 20, 0.55), transparent 70%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, rgba(180, 60, 30, 0.28), transparent 72%),
+    linear-gradient(180deg, #0d0705 0%, #120a07 40%, #160b07 75%, #0a0605 100%);
+}
+
+/* 墙体整体纹理（做旧） */
+.hall-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    repeating-linear-gradient(0deg,
+      rgba(255,255,255,0.012) 0 1px,
+      transparent 1px 3px),
+    repeating-linear-gradient(90deg,
+      rgba(0,0,0,0.05) 0 2px,
+      transparent 2px 7px);
+  z-index: 1;
+}
+
+/* ============================================================
+ *  顶部：屋顶与斗拱
+ * ============================================================ */
+.hall-roof {
+  position: relative;
+  z-index: 4;
+  flex: none;
+  padding-top: max(14px, env(safe-area-inset-top));
+}
+
+/* 屋檐阴影带 */
+.roof-eave {
+  height: 26px;
+  background:
+    linear-gradient(180deg,
+      rgba(0,0,0,0.9) 0%,
+      rgba(60,22,14,0.85) 45%,
+      rgba(120,45,28,0.5) 78%,
+      transparent 100%);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.75);
+  position: relative;
+}
+/* 屋檐下的瓦当纹 */
+.roof-eave::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 4px;
+  height: 6px;
+  background: repeating-linear-gradient(90deg,
+    rgba(200,140,80,0.30) 0 10px,
+    transparent 10px 20px);
+}
+
+/* 斗拱层 */
+.roof-dougong {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 0 10px;
+  height: 30px;
+  background: linear-gradient(180deg, rgba(40,16,10,0.9), rgba(26,10,7,0.95));
+  border-bottom: 1px solid rgba(200,140,80,0.18);
+}
+
+.dougong {
+  flex: 1;
+  height: 100%;
+  position: relative;
+  max-width: 54px;
+}
+/* 斗：底部方块 */
+.dougong::before {
+  content: "";
+  position: absolute;
+  left: 50%; bottom: 0;
+  width: 15px; height: 9px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #8a3c22, #4e1d10);
+  border: 1px solid rgba(220,160,90,0.22);
+  border-radius: 1px;
+}
+/* 拱：横托 */
+.dougong::after {
+  content: "";
+  position: absolute;
+  left: 50%; bottom: 10px;
+  width: 34px; height: 7px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #a85030, #5c2414);
+  border: 1px solid rgba(230,175,110,0.26);
+  border-radius: 2px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+.dougong i {
+  position: absolute;
+  left: 50%; bottom: 18px;
+  width: 9px; height: 11px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #b86440, #6b2a18);
+  border: 1px solid rgba(235,185,120,0.24);
+  border-radius: 1px;
+}
+
+/* 主梁 + 牌匾 */
+.roof-beam {
+  position: relative;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(180deg, rgba(30,12,8,0.96), rgba(58,22,14,0.96) 40%, rgba(28,10,7,0.98));
+  border-bottom: 2px solid rgba(200,150,90,0.30);
+  box-shadow: 0 8px 26px rgba(0,0,0,0.7), inset 0 -1px 0 rgba(255,200,140,0.12);
+}
+.roof-beam::before,
+.roof-beam::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 18%; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(230,180,110,0.4));
+}
+.roof-beam::before { left: 6%; }
+.roof-beam::after { right: 6%; transform: scaleX(-1); }
+
+.beam-plaque {
+  font-family: var(--kai);
+  font-size: 17px;
+  letter-spacing: 0.5em;
+  text-indent: 0.5em;
+  color: #f0d9a8;
+  padding: 5px 24px;
+  border: 1px solid rgba(230,180,110,0.45);
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(140,50,30,0.55), rgba(70,22,12,0.75));
+  box-shadow:
+    0 0 18px rgba(230,170,100,0.22),
+    inset 0 1px 0 rgba(255,220,170,0.2),
+    inset 0 -2px 6px rgba(0,0,0,0.5);
+  text-shadow: 0 0 12px rgba(255,210,150,0.4);
+}
+
+/* ============================================================
+ *  主墙：红墙 + 金柱
+ * ============================================================ */
+.hall-wall {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 墙面光晕（烛光向上渲染） */
+.hall-wall::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    /* 顶部与四周压暗，形成纵深 */
+    radial-gradient(ellipse 62% 30% at 50% 100%, rgba(214,92,42,0.24), transparent 70%),
+    radial-gradient(ellipse 74% 46% at 50% 44%, rgba(78,26,15,0.30), transparent 76%),
+    linear-gradient(180deg, rgba(0,0,0,0.45) 0%, transparent 18%, transparent 78%, rgba(0,0,0,0.38) 100%),
+    linear-gradient(90deg, rgba(0,0,0,0.42) 0%, transparent 14%, transparent 86%, rgba(0,0,0,0.42) 100%);
+  z-index: 0;
+}
+
+/* 金柱 */
+.hall-pillar {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 26px;
+  z-index: 3;
+  background:
+    linear-gradient(90deg,
+      rgba(0,0,0,0.9) 0%,
+      #4a3208 8%,
+      #7d5e16 26%,
+      #b8942e 42%,
+      #d8b84a 50%,
+      #a88428 60%,
+      #5e4410 82%,
+      rgba(0,0,0,0.88) 100%);
+  box-shadow:
+    0 0 22px rgba(0,0,0,0.75),
+    inset 0 0 14px rgba(0,0,0,0.45);
+  opacity: 0.88;
+}
+.hall-pillar.left { left: 0; }
+.hall-pillar.right { right: 0; transform: scaleX(-1); }
+
+/* 柱头与柱础 */
+.hall-pillar::before,
+.hall-pillar::after {
+  content: "";
+  position: absolute;
+  left: -4px; right: -4px;
+  height: 14px;
+  background: linear-gradient(180deg, #e8c257, #8a6418);
+  border: 1px solid rgba(255,230,160,0.35);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+}
+.hall-pillar::before { top: 0; border-radius: 0 0 2px 2px; }
+.hall-pillar::after { bottom: 0; border-radius: 2px 2px 0 0; }
+
+/* 柱身浮雕纹（竖纹） */
+.hall-pillar {
+  background-image:
+    linear-gradient(90deg,
+      rgba(0,0,0,0.85) 0%,
+      #6b4a12 8%,
+      #a8812a 26%,
+      #e8c257 42%,
+      #f7e08a 50%,
+      #d4a83c 60%,
+      #8a6418 82%,
+      rgba(0,0,0,0.8) 100%),
+    repeating-linear-gradient(180deg,
+      rgba(255,235,170,0.10) 0 2px,
+      transparent 2px 22px);
+}
+
+/* 墙内内容区 */
+.wall-inner {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  margin: 0 26px;
+  padding: 18px 12px 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 红墙底色 */
+.hall-wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(180deg, rgba(58,16,10,0.72), rgba(40,11,7,0.60) 50%, rgba(24,7,4,0.78)),
+    repeating-linear-gradient(90deg,
+      rgba(0,0,0,0.07) 0 2px,
+      transparent 2px 9px);
+  border-left: 1px solid rgba(255,200,140,0.08);
+  border-right: 1px solid rgba(255,200,140,0.08);
+}
+
+/* ============================================================
+ *  标题与统计
+ * ============================================================ */
+.hall-wall .archive-head { text-align: center; margin-bottom: 14px; flex: none; }
+.hall-wall .archive-head h2 {
+  margin: 0;
+  font-family: var(--kai);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: #f2d9a4;
+  text-shadow: 0 0 20px rgba(255,190,110,0.4), 0 2px 4px rgba(0,0,0,0.8);
+}
+.hall-wall .archive-sub {
+  margin-top: 5px;
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  color: rgba(210,160,110,0.72);
+}
+
+.hall-wall .archive-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-bottom: 16px;
+  flex: none;
+}
+.hall-wall .as-cell {
+  text-align: center;
+  padding: 9px 3px;
+  border-radius: 6px;
+  border: 1px solid rgba(220,160,100,0.22);
+  background: linear-gradient(180deg, rgba(70,22,14,0.7), rgba(40,12,8,0.75));
+  box-shadow: inset 0 1px 0 rgba(255,200,150,0.10), 0 2px 8px rgba(0,0,0,0.4);
+}
+.hall-wall .as-cell .n {
+  font-family: var(--kai);
+  font-size: 17px;
+  color: #f5d79b;
+  line-height: 1.15;
+  text-shadow: 0 0 10px rgba(255,190,110,0.35);
+}
+.hall-wall .as-cell .l {
+  font-size: 9px;
+  color: rgba(205,150,100,0.8);
+  letter-spacing: 0.1em;
+  margin-top: 2px;
+}
+
+/* ============================================================
+ *  横梁挂签区
+ * ============================================================ */
+.rack-stage {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 20px;
+}
+
+/* 一月一组 */
+.rack-group { margin-bottom: 26px; }
+
+/* 横梁 */
+.rack-beam {
+  position: relative;
+  height: 13px;
+  margin: 0 -6px 0;
+  background:
+    linear-gradient(180deg,
+      #5e3218 0%, #8a4a24 18%, #a85a2c 34%,
+      #6b3818 60%, #3a1c0c 100%);
+  border-radius: 2px;
+  border-top: 1px solid rgba(240,180,110,0.34);
+  border-bottom: 1px solid rgba(0,0,0,0.75);
+  box-shadow:
+    0 5px 14px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,210,150,0.22);
+  z-index: 2;
+}
+/* 梁上木纹 */
+.rack-beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg,
+    rgba(0,0,0,0.13) 0 2px,
+    transparent 2px 11px);
+  border-radius: 2px;
+}
+/* 梁的两端（梁头） */
+.rack-beam::before {
+  content: "";
+  position: absolute;
+  left: -3px; right: -3px;
+  top: -3px; bottom: -3px;
+  border-left: 5px solid rgba(150,80,40,0.9);
+  border-right: 5px solid rgba(150,80,40,0.9);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+/* 梁下挂签行 */
+.rack-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 7px;
+  padding: 0 4px 10px;
+  justify-content: flex-start;
+}
+
+/* 月份标签（挂在梁左侧） */
+.rack-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--kai);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #f7dba6;
+  padding: 2px 12px;
+  background: linear-gradient(180deg, rgba(120,40,26,0.95), rgba(70,20,12,0.95));
+  border: 1px solid rgba(230,175,110,0.45);
+  border-radius: 2px;
+  z-index: 3;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+  white-space: nowrap;
+}
+
+/* ============================================================
+ *  竹木令牌
+ * ============================================================ */
+.tally {
+  position: relative;
+  width: 54px;
+  min-height: 172px;
+  flex: none;
+  padding: 0 0 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transform-origin: 50% 0;
+  animation: tallySway 5.5s ease-in-out infinite;
+  transition: filter 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 挂绳 */
+.tally .tally-cord {
+  width: 2px;
+  height: 9px;
+  background: linear-gradient(180deg, rgba(200,60,45,0.9), rgba(140,30,20,0.7));
+  flex: none;
+}
+/* 挂钩 */
+.tally .tally-hook {
+  width: 7px; height: 5px;
+  border: 1.5px solid #c8a96e;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  margin-bottom: 1px;
+  flex: none;
+  opacity: 0.85;
+}
+
+/* 令牌本体 */
+.tally .tally-body {
+  position: relative;
+  width: 100%;
+  border-radius: 3px 3px 4px 4px;
+  padding: 7px 2px 11px;
+  background:
+    linear-gradient(100deg,
+      rgba(0,0,0,0.42) 0%,
+      #7c5a34 7%,
+      #a87c48 22%,
+      #c9a06a 40%,
+      #dcb87e 52%,
+      #b78a52 68%,
+      #8a6538 88%,
+      rgba(0,0,0,0.4) 100%),
+    linear-gradient(180deg, #b8905c, #8f6a3c);
+  border: 1px solid rgba(255,220,170,0.26);
+  box-shadow:
+    0 4px 10px rgba(0,0,0,0.55),
+    inset 0 1px 0 rgba(255,240,205,0.35),
+    inset 0 -3px 8px rgba(60,35,12,0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* 木纹 */
+.tally .tally-body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(96deg,
+    rgba(70,42,16,0.16) 0 1px,
+    transparent 1px 4px);
+  opacity: 0.9;
+}
+
+/* 顶端小孔（穿绳处） */
+.tally .tally-body::after {
+  content: "";
+  position: absolute;
+  top: 3px; left: 50%;
+  width: 4px; height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: rgba(30,16,6,0.85);
+  box-shadow: inset 0 1px 1px rgba(0,0,0,0.9), 0 1px 0 rgba(255,235,200,0.28);
+}
+
+/* 星座图标 */
+.tally .tally-icon {
+  width: 20px; height: 20px;
+  margin: 4px 0 4px;
+  position: relative;
+  z-index: 1;
+}
+.tally .tally-icon .z-icon { width: 20px; height: 20px; display: block; }
+
+/* 竖排文字区 */
+.tally .tally-text {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--kai);
+  font-size: 11px;
+  line-height: 1.28;
+  letter-spacing: 0.03em;
+  color: #2a1a0c;
+  text-align: center;
+  max-height: 88px;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 0 rgba(255,235,200,0.35);
+  /* 竖排文字阴影使得更像刻进木头 */
+  mix-blend-mode: multiply;
+  opacity: 0.92;
+}
+
+/* 日期（更小更淡） */
+.tally .tally-date {
+  /* 横向小字，确保 12.31 这类短日期完整显示 */
+  writing-mode: horizontal-tb;
+  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  letter-spacing: 0.02em;
+  color: rgba(38,24,10,0.82);
+  margin-top: 6px;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 0 rgba(255,235,200,0.4);
+}
+
+/* 等级小戳 */
+.tally .tally-lv {
+  position: relative;
+  display: block;
+  margin-top: 4px;
+  font-size: 7.5px;
+  font-family: var(--kai);
+  letter-spacing: 0.08em;
+  padding: 0 5px;
+  line-height: 11px;
+  border-radius: 2px;
+  z-index: 3;
+  white-space: nowrap;
+}
+.tally .tally-lv.lv-3 { color: #8a1e12; border: 1px solid rgba(150,30,18,0.5); background: rgba(255,225,190,0.5); }
+.tally .tally-lv.lv-2 { color: #6e4a12; border: 1px solid rgba(110,74,18,0.45); background: rgba(255,235,195,0.45); }
+.tally .tally-lv.lv-1 { color: #5c5648; border: 1px solid rgba(92,86,72,0.4); background: rgba(240,235,220,0.42); }
+
+/* 轻微摇曳（每支不同延迟） */
+@keyframes tallySway {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(-0.8deg); }
+  75%      { transform: rotate(0.8deg); }
+}
+
+/* 悬停 / 按下 */
+@media (hover: hover) {
+  .tally:hover {
+    animation-play-state: paused;
+    filter: drop-shadow(0 0 10px rgba(255,200,120,0.55)) brightness(1.1);
+  }
+  .tally:hover .tally-body { transform: translateY(-2px); }
+}
+.tally:active { filter: brightness(1.18); }
+
+.tally .tally-body { transition: transform 0.25s var(--ease-out); }
+
+/* 今天新挂的令牌加一点微光 */
+.tally.is-today .tally-body {
+  box-shadow:
+    0 4px 10px rgba(0,0,0,0.55),
+    0 0 16px rgba(255,180,90,0.42),
+    inset 0 1px 0 rgba(255,240,205,0.42),
+    inset 0 -3px 8px rgba(60,35,12,0.45);
+}
+
+/* ============================================================
+ *  底部红蜡烛
+ * ============================================================ */
+.hall-candles {
+  position: relative;
+  flex: none;
+  height: 74px;
+  padding-top: max(4px, env(safe-area-inset-bottom));
+  z-index: 4;
+}
+
+/* 烛光整体光晕 */
+.candle-glow {
+  position: absolute;
+  left: 50%; bottom: 20px;
+  width: 78%;
+  height: 68px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 100%, rgba(255,140,60,0.42), rgba(200,70,30,0.16) 45%, transparent 72%);
+  filter: blur(10px);
+  pointer-events: none;
+  animation: glowBreath 3.4s ease-in-out infinite;
+  z-index: 0;
+}
+@keyframes glowBreath {
+  0%, 100% { opacity: 0.75; }
+  50%      { opacity: 1; }
+}
+
+.candle-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  height: 100%;
+  padding: 0 8px;
+}
+
+/* 单支蜡烛 */
+.candle {
+  position: relative;
+  width: 12px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* 烛身（朱红） */
+.candle .wax {
+  width: 100%;
+  border-radius: 3px 3px 1px 1px;
+  background:
+    linear-gradient(90deg,
+      rgba(0,0,0,0.5) 0%, #7a1a12 16%, #b02a1e 38%,
+      #e04a32 50%, #a8261a 64%, #6e160e 88%, rgba(0,0,0,0.5) 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255,170,140,0.3),
+    0 2px 6px rgba(0,0,0,0.55);
+  position: relative;
+}
+/* 烛泪 */
+.candle .wax::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 50%;
+  width: 6px; height: 42%;
+  transform: translateX(-50%);
+  border-radius: 0 0 50% 50%;
+  background: linear-gradient(180deg, rgba(255,150,120,0.5), rgba(220,90,60,0.22) 70%, transparent);
+}
+/* 烛芯 */
+.candle .wick {
+  width: 2px; height: 5px;
+  background: #3a2416;
+  border-radius: 1px;
+  margin-bottom: -1px;
+  position: relative;
+  z-index: 2;
+}
+/* 火焰 */
+.candle .flame {
+  width: 8px; height: 13px;
+  border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%;
+  background: radial-gradient(ellipse at 50% 62%,
+    #fff8d8 0%, #ffd97a 28%, #ff9a3c 58%, #e8541e 82%, rgba(180,50,10,0.6) 100%);
+  box-shadow:
+    0 0 9px rgba(255,180,80,0.95),
+    0 0 22px rgba(255,120,40,0.55),
+    0 0 40px rgba(220,70,20,0.3);
+  transform-origin: 50% 100%;
+  animation: flicker 2.1s ease-in-out infinite;
+  margin-bottom: -1px;
+  position: relative;
+  z-index: 3;
+}
+@keyframes flicker {
+  0%, 100% { transform: scaleY(1) scaleX(1) rotate(0deg); opacity: 1; }
+  22%      { transform: scaleY(1.10) scaleX(0.94) rotate(-2deg); opacity: 0.95; }
+  45%      { transform: scaleY(0.92) scaleX(1.05) rotate(1.5deg); opacity: 1; }
+  68%      { transform: scaleY(1.06) scaleX(0.96) rotate(-1deg); opacity: 0.92; }
+  85%      { transform: scaleY(0.97) scaleX(1.02) rotate(2deg); opacity: 1; }
+}
+
+/* 烛台底座（铜） */
+.candle .stand {
+  width: 22px; height: 5px;
+  margin-top: 1px;
+  border-radius: 50% / 40%;
+  background: linear-gradient(180deg, #d4a83c, #6b4a12 60%, #2e1e08);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,225,160,0.4);
+  flex: none;
+}
+
+/* 地面 */
+.candle-floor {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 16px;
+  background: linear-gradient(180deg, rgba(40,12,8,0.85), #0a0504);
+  border-top: 1px solid rgba(180,110,60,0.20);
+  z-index: 0;
+}
+
+/* ============================================================
+ *  底部操作栏
+ * ============================================================ */
+.hall-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  gap: 10px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  margin: 0 !important;
+  background: linear-gradient(180deg, transparent, rgba(8,4,3,0.92) 40%);
+}
+.hall-foot .btn-ghost {
+  flex: 1;
+  background: rgba(40,14,9,0.8);
+  border-color: rgba(200,140,80,0.28);
+  color: rgba(230,190,140,0.9);
+}
+.hall-foot .btn-ghost:hover {
+  border-color: rgba(230,180,110,0.6);
+  color: #ffe0b0;
+  background: rgba(90,30,18,0.85);
+}
+.hall-foot .btn-ghost.danger { color: #d08a72; }
+
+/* ============================================================
+ *  空态（庙堂风）
+ * ============================================================ */
+.hall-wall .archive-empty {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 54px 0;
+  text-align: center;
+}
+.hall-wall .archive-empty.show { display: flex; }
+.hall-wall .archive-empty .ae-ic {
+  font-size: 32px;
+  opacity: 0.5;
+  margin-bottom: 14px;
+  filter: drop-shadow(0 0 12px rgba(255,170,90,0.35));
+}
+.hall-wall .archive-empty .ae-t {
+  font-family: var(--kai);
+  font-size: 15px;
+  letter-spacing: 0.24em;
+  color: rgba(225,180,130,0.85);
+  margin-bottom: 7px;
+}
+.hall-wall .archive-empty .ae-d {
+  font-size: 11.5px;
+  color: rgba(190,140,95,0.7);
+  letter-spacing: 0.06em;
+}
+
+/* ============================================================
+ *  响应式
+ * ============================================================ */
+@media (max-width: 360px) {
+  .tally { width: 46px; }
+  .tally .tally-text { font-size: 9.5px; max-height: 84px; }
+  .tally .tally-date { font-size: 8px; max-height: 54px; }
+  .hall-pillar { width: 20px; }
+  .wall-inner { margin: 0 20px; padding: 14px 8px 0; }
+}
+
+@media (min-width: 560px) {
+  .wall-inner { max-width: 520px; margin: 0 auto; padding-left: 26px; padding-right: 26px; }
+  .hall-pillar.left { left: calc(50% - 260px); }
+  .hall-pillar.right { right: calc(50% - 260px); }
+  .tally { width: 58px; }
+}
+
+/* 减少动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .tally { animation: none !important; }
+  .candle .flame { animation: none !important; }
+  .candle-glow { animation: none !important; }
+}
+
+/* 微信内简化动画防掉帧 */
+body.in-wechat .tally { animation: none !important; }
+body.in-wechat .candle .flame { animation-duration: 2.6s; }
+body.in-wechat .candle-glow { animation: none !important; opacity: 0.9; }
